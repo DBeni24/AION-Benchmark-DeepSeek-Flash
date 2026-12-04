@@ -87,6 +87,7 @@
   input[type="text"]:hover{border-color:rgba(255,255,255,.22)}
   input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(94,234,212,.13);background:rgba(0,0,0,.5)}
   input:disabled{opacity:.45;cursor:not-allowed}
+  input.invalid{border-color:rgba(251,113,133,.75);box-shadow:0 0 0 3px rgba(251,113,133,.13)}
   input[type="checkbox"]{accent-color:var(--cyan);width:16px;height:16px;vertical-align:-3px;cursor:pointer}
   .checkline{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin:0 0 11px;cursor:pointer;user-select:none}
 
@@ -138,6 +139,23 @@
   }
   .pill.ok{color:var(--emerald);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.09)}
   .pill.bad{color:var(--rose);border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.09)}
+
+  .warns{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
+  .warns:empty{display:none;margin:0}
+  .warn{
+    display:flex;gap:9px;align-items:flex-start;font-size:12.3px;color:#ffd9de;
+    background:rgba(251,113,133,.07);border:1px solid rgba(251,113,133,.28);
+    border-radius:9px;padding:7px 10px;
+  }
+  .warn .mk{
+    flex:0 0 auto;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;
+    font-size:10px;font-weight:700;margin-top:2px;
+    background:rgba(251,113,133,.16);color:var(--rose);border:1px solid rgba(251,113,133,.5);
+  }
+
+  .modes{display:flex;gap:6px;margin-bottom:12px}
+  .modes button{flex:1;padding:7px 10px;font-size:12px}
+  .modes button.on{background:rgba(94,234,212,.14);border-color:rgba(94,234,212,.5);color:var(--cyan)}
 
   .chart + .chart{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
   .chart-title{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-bottom:12px;font-weight:600}
@@ -194,6 +212,7 @@
     box-shadow:0 16px 40px -18px #000;
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.err{border-color:rgba(251,113,133,.55);color:#ffd9de;background:rgba(28,10,14,.97)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   @media (max-width:560px){
     header.top{padding:30px 16px 16px}
@@ -216,7 +235,7 @@
   <div class="badges">
     <span class="badge">offline</span>
     <span class="badge">nincs külső függőség</span>
-    <span class="badge" id="badge-ver">v1.0.0</span>
+    <span class="badge" id="badge-ver">v1.1.0</span>
   </div>
 </header>
 
@@ -224,11 +243,14 @@
   <div class="cols four">
     <section class="card">
       <div class="card-head"><h2>Tokenforgalom</h2></div>
-      <p class="hint">Egy futásra (egy API-hívásra) jutó tokenmennyiség.</p>
-      <label class="field"><span>Bemeneti token</span><input id="tok-input" type="text" inputmode="decimal" autocomplete="off" /></label>
-      <label class="field"><span>Gyorsítótárazott token <span class="unit">cache hit</span></span><input id="tok-cached" type="text" inputmode="decimal" autocomplete="off" /></label>
+      <p class="hint">Egy futás tokenmennyisége. A gyorsítótárazott token a teljes bemenet része, nem jön hozzá.</p>
+      <label class="field"><span>Bemeneti token <span class="unit">összes</span></span><input id="tok-input" type="text" inputmode="decimal" autocomplete="off" /></label>
+      <label class="field"><span>Gyorsítótárazott token <span class="unit">ebből</span></span><input id="tok-cached" type="text" inputmode="decimal" autocomplete="off" /></label>
       <label class="field"><span>Kimeneti token</span><input id="tok-output" type="text" inputmode="decimal" autocomplete="off" /></label>
-      <p class="hint" style="margin:12px 0 0">Összes feldolgozott token: <strong id="tok-total">–</strong></p>
+      <table class="brk" style="margin-top:10px">
+        <tr><td>Nem cache-elt bemenet</td><td class="val" id="tok-fresh">–</td></tr>
+        <tr class="total"><td>Összes feldolgozott token</td><td class="val" id="tok-total">–</td></tr>
+      </table>
     </section>
 
     <section class="card wide">
@@ -239,8 +261,8 @@
           <tr><th>Token típus</th><th class="num">Csúcsidő</th><th class="num">Kedvezményes</th></tr>
         </thead>
         <tbody>
-          <tr><td>Bemeneti</td><td><input id="p-input-peak" type="text" inputmode="decimal" autocomplete="off" /></td><td><input id="p-input-off" type="text" inputmode="decimal" autocomplete="off" /></td></tr>
-          <tr><td>Gyorsítótárazott</td><td><input id="p-cached-peak" type="text" inputmode="decimal" autocomplete="off" /></td><td><input id="p-cached-off" type="text" inputmode="decimal" autocomplete="off" /></td></tr>
+          <tr><td>Bemeneti (nem cache-elt)</td><td><input id="p-input-peak" type="text" inputmode="decimal" autocomplete="off" /></td><td><input id="p-input-off" type="text" inputmode="decimal" autocomplete="off" /></td></tr>
+          <tr><td>Gyorsítótárazott (cache hit)</td><td><input id="p-cached-peak" type="text" inputmode="decimal" autocomplete="off" /></td><td><input id="p-cached-off" type="text" inputmode="decimal" autocomplete="off" /></td></tr>
           <tr><td>Kimeneti</td><td><input id="p-output-peak" type="text" inputmode="decimal" autocomplete="off" /></td><td><input id="p-output-off" type="text" inputmode="decimal" autocomplete="off" /></td></tr>
         </tbody>
       </table>
@@ -265,38 +287,44 @@
 
   <div class="cols four">
     <section class="card wide">
-      <div class="card-head"><h2>Helyi modell áramköltsége</h2><span class="pill">HUF / kWh</span></div>
-      <p class="hint">A teljes gépfogyasztásból, az átviteli sebességből, a futásidőből és a villanyárból számolva.</p>
-      <div class="cols" style="gap:12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+      <div class="card-head"><h2>Helyi modell futása</h2><span class="pill">HUF / kWh</span></div>
+      <p class="hint">Külön bemeneti feldolgozási sebesség, cache-újrafelhasználási gyorsítás és kimeneti generálási sebesség.</p>
+      <div class="cols" style="gap:12px;grid-template-columns:repeat(auto-fit,minmax(132px,1fr))">
         <label class="field"><span>Gépfogyasztás <span class="unit">W</span></span><input id="l-watts" type="text" inputmode="decimal" autocomplete="off" /></label>
-        <label class="field"><span>Átvitel <span class="unit">token/mp</span></span><input id="l-tps" type="text" inputmode="decimal" autocomplete="off" /></label>
         <label class="field"><span>Villanyár <span class="unit">HUF/kWh</span></span><input id="l-price" type="text" inputmode="decimal" autocomplete="off" /></label>
+        <label class="field"><span>Bemeneti sebesség <span class="unit">token/mp</span></span><input id="l-prefill" type="text" inputmode="decimal" autocomplete="off" /></label>
+        <label class="field"><span>Kimeneti sebesség <span class="unit">token/mp</span></span><input id="l-decode" type="text" inputmode="decimal" autocomplete="off" /></label>
+        <label class="field"><span>Cache gyorsítás <span class="unit">×</span></span><input id="l-cache" type="text" inputmode="decimal" autocomplete="off" /></label>
       </div>
-      <label class="checkline"><input id="l-auto" type="checkbox" /> Futásidő automatikusan: tokenek / átvitel</label>
+      <label class="checkline"><input id="l-auto" type="checkbox" /> Futásidő automatikusan a sebességekből</label>
       <label class="field"><span>Futásidő <span class="unit">perc</span></span><input id="l-runtime" type="text" inputmode="decimal" autocomplete="off" /></label>
       <table class="brk" style="margin-top:6px">
+        <tr><td>Bemenet feldolgozása</td><td class="val" id="l-sec-prefill">–</td></tr>
+        <tr><td>Cache újrafelhasználás</td><td class="val" id="l-sec-cache">–</td></tr>
+        <tr><td>Kimenet generálása</td><td class="val" id="l-sec-decode">–</td></tr>
         <tr><td>Számított futásidő</td><td class="val" id="l-out-runtime">–</td></tr>
-        <tr><td>Effektív átvitel</td><td class="val" id="l-out-tps">–</td></tr>
         <tr><td>Energiafogyasztás</td><td class="val" id="l-out-kwh">–</td></tr>
-        <tr class="total"><td>Villanyköltség</td><td class="val" id="l-out-cost">–</td></tr>
+        <tr class="total"><td>Villanyköltség / futás</td><td class="val" id="l-out-cost">–</td></tr>
       </table>
     </section>
 
     <section class="card">
-      <div class="card-head"><h2>Feladat</h2></div>
-      <p class="hint">A költség egy sikeresen elvégzett feladatra vetítve.</p>
-      <label class="field"><span>Futások száma <span class="unit">db</span></span><input id="b-runs" type="text" inputmode="decimal" autocomplete="off" /></label>
-      <label class="field"><span>Sikerarány <span class="unit">%</span></span><input id="b-success" type="text" inputmode="decimal" autocomplete="off" /></label>
-      <p class="hint" style="margin:12px 0 0">Sikeres futás: <strong id="b-note">–</strong></p>
+      <div class="card-head"><h2>Feladatok</h2></div>
+      <p class="hint">Próbálkozások száma és külön sikerarány a felhős, illetve a helyi futásra.</p>
+      <label class="field"><span>Próbálkozások <span class="unit">db</span></span><input id="b-runs" type="text" inputmode="decimal" autocomplete="off" /></label>
+      <label class="field"><span>Felhő sikerarány <span class="unit">%</span></span><input id="b-success-cloud" type="text" inputmode="decimal" autocomplete="off" /></label>
+      <label class="field"><span>Helyi sikerarány <span class="unit">%</span></span><input id="b-success-local" type="text" inputmode="decimal" autocomplete="off" /></label>
+      <p class="hint" style="margin:12px 0 0">Sikeres futás: felhő <strong id="b-note-cloud">–</strong> · helyi <strong id="b-note-local">–</strong></p>
     </section>
 
     <section class="card">
       <div class="card-head"><h2>Összes költség</h2><span class="pill" id="pill-verdict">–</span></div>
       <table class="brk">
-        <tr><td>Felhő · nettó</td><td class="val" id="t-cloud-usd">–</td></tr>
-        <tr><td>Felhő · nettó</td><td class="val" id="t-cloud-huf">–</td></tr>
-        <tr><td>Felhő · áfa</td><td class="val" id="t-cloud-vat">–</td></tr>
-        <tr><td>Helyi · villany</td><td class="val" id="t-local-huf">–</td></tr>
+        <tr><td>Felhő / futás · nettó</td><td class="val" id="t-cloud-run-usd">–</td></tr>
+        <tr><td>Felhő / futás · nettó</td><td class="val" id="t-cloud-run-huf">–</td></tr>
+        <tr><td>Felhő összes · bruttó</td><td class="val" id="t-cloud-total">–</td></tr>
+        <tr><td>Helyi / futás</td><td class="val" id="t-local-run">–</td></tr>
+        <tr><td>Helyi összes</td><td class="val" id="t-local-total">–</td></tr>
         <tr class="total"><td>Különbség (felhő − helyi)</td><td class="val" id="t-delta">–</td></tr>
       </table>
     </section>
@@ -304,14 +332,15 @@
 
   <section class="card">
     <div class="card-head"><h2>Eredmények</h2><span class="pill" id="pill-scenario">–</span></div>
+    <div class="warns" id="warnings" role="status" aria-live="polite"></div>
     <div class="kpis">
       <div class="kpi cloud">
-        <div class="k-label">Felhős API · bruttó</div>
+        <div class="k-label" id="k-cloud-label">Felhős API · bruttó</div>
         <div class="k-val" id="k-cloud">–</div>
         <div class="k-sub" id="k-cloud-sub">–</div>
       </div>
       <div class="kpi local">
-        <div class="k-label">Helyi modell · villany</div>
+        <div class="k-label" id="k-local-label">Helyi modell · villany</div>
         <div class="k-val" id="k-local">–</div>
         <div class="k-sub" id="k-local-sub">–</div>
       </div>
@@ -328,25 +357,25 @@
     </div>
     <div class="cols" style="margin-top:16px">
       <div>
-        <div class="chart-title">Felhőköltség bontása</div>
+        <div class="chart-title">Felhőköltség bontása (egy futás)</div>
         <table class="brk">
-          <tr><td>Bemeneti token</td><td class="val" id="cb-input">–</td></tr>
-          <tr><td>Gyorsítótárazott token</td><td class="val" id="cb-cached">–</td></tr>
+          <tr><td>Nem cache-elt bemenet</td><td class="val" id="cb-input">–</td></tr>
+          <tr><td>Gyorsítótárazott bemenet</td><td class="val" id="cb-cached">–</td></tr>
           <tr><td>Kimeneti token</td><td class="val" id="cb-output">–</td></tr>
           <tr><td>Ebből csúcsidős</td><td class="val" id="cb-peak">–</td></tr>
           <tr><td>Ebből kedvezményes</td><td class="val" id="cb-off">–</td></tr>
-          <tr class="total"><td>Bruttó végösszeg</td><td class="val" id="cb-total">–</td></tr>
+          <tr class="total"><td>Egy futás · bruttó</td><td class="val" id="cb-total">–</td></tr>
         </table>
       </div>
       <div>
-        <div class="chart-title">Helyi költség bontása</div>
+        <div class="chart-title">Helyi költség bontása (egy futás)</div>
         <table class="brk">
           <tr><td>Futásidő</td><td class="val" id="lb-runtime">–</td></tr>
           <tr><td>Teljesítmény</td><td class="val" id="lb-watts">–</td></tr>
           <tr><td>Energia</td><td class="val" id="lb-kwh">–</td></tr>
           <tr><td>Villanyár</td><td class="val" id="lb-price">–</td></tr>
           <tr><td>1M tokenre vetítve</td><td class="val" id="lb-per-million">–</td></tr>
-          <tr class="total"><td>Villanyköltség összesen</td><td class="val" id="lb-total">–</td></tr>
+          <tr class="total"><td>Villanyköltség / futás</td><td class="val" id="lb-total">–</td></tr>
         </table>
       </div>
     </div>
@@ -354,8 +383,12 @@
 
   <section class="card">
     <div class="card-head"><h2>Vizuális összehasonlítás</h2><span class="pill" id="pill-cmp">–</span></div>
+    <div class="modes" role="group" aria-label="Számítási mód">
+      <button class="ghost" id="mode-run" type="button" data-mode="run">Futásonkénti</button>
+      <button class="ghost" id="mode-total" type="button" data-mode="total">Összesített</button>
+    </div>
     <div class="chart">
-      <div class="chart-title">Összes költség (HUF bruttó)</div>
+      <div class="chart-title" id="chart1-title">Összes költség (HUF bruttó)</div>
       <div class="bar"><span class="bar-name">Felhő</span><div class="track"><i class="cloud" id="bar-cloud-total"></i></div><span class="bar-value" id="bar-cloud-total-v">–</span></div>
       <div class="bar"><span class="bar-name">Helyi</span><div class="track"><i class="local" id="bar-local-total"></i></div><span class="bar-value" id="bar-local-total-v">–</span></div>
     </div>
@@ -373,7 +406,7 @@
 
   <section class="card">
     <div class="card-head"><h2>Automatikus önellenőrzések</h2><span class="pill" id="check-summary">–</span></div>
-    <p class="hint">A számítási motor független referencia-eseteken futó, minden újraszámításnál megismételt ellenőrzései.</p>
+    <p class="hint">A számítási motor független referencia-eseteken futó, minden újraszámításnál megismételt ellenőrzései — a cache-elszámolásra, a sikerarány-modellre, a helyi futásidőre és a mentés hibakezelésére is.</p>
     <ul class="checks" id="check-list"></ul>
   </section>
 
@@ -406,7 +439,7 @@
 (function(){
   'use strict';
 
-  var APP_VERSION = '1.0.0';
+  var APP_VERSION = '1.1.0';
   var STORE_KEY = 'aion-cost-calculator-v1';
   var TYPES = ['input','cached','output'];
 
@@ -420,8 +453,8 @@
     peakShare: 70,
     fx: 355,
     vat: 27,
-    local: { watts: 450, tps: 42, autoRuntime: true, runtimeMin: 10, priceHufKwh: 72 },
-    batch: { runs: 1, successRate: 92 }
+    local: { watts: 450, prefillTps: 1200, cacheSpeedup: 4, decodeTps: 42, autoRuntime: true, runtimeMin: 10, priceHufKwh: 72 },
+    batch: { runs: 10, mode: 'total', successCloud: 92, successLocal: 92 }
   };
 
   /* ------------------------------------------------------------------ *
@@ -450,6 +483,14 @@
     }
     var n = Number(s);
     return isFinite(n) ? n : 0;
+  }
+
+  /* szöveges bemenet érvényessége: csak számjegy, jel, szóköz, tizedesjel */
+  function textInvalid(raw){
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return false;
+    if (!/^[-+]?[0-9\s.\u00a0,]*$/.test(s)) return true;
+    return s === '-' || s === ',' || s === '.';
   }
 
   function clamp(v, lo, hi){
@@ -481,7 +522,7 @@
   function nf(min, max){
     return new Intl.NumberFormat('hu-HU', { minimumFractionDigits: min, maximumFractionDigits: max });
   }
-  var F0 = nf(0,0), F2 = nf(2,2), F3 = nf(3,3), F4 = nf(4,4);
+  var F0 = nf(0,0), F2 = nf(2,2), F3 = nf(3,3);
 
   function fmtHuf(v){ return F0.format(Math.round(v || 0)) + ' Ft'; }
   function fmtHuf2(v){ return F2.format(v || 0) + ' Ft'; }
@@ -493,18 +534,52 @@
   }
   function fmtInt(v){ return F0.format(Math.round(v || 0)); }
   function fmtPct(v){ return F0.format(v) + '%'; }
+  function fmtSec(v){ return v == null ? '–' : F2.format(v) + ' mp'; }
+
+  /* null-tűrő kiírók */
+  function huf0(v){ return v == null ? '–' : fmtHuf(v); }
+  function huf2(v){ return v == null ? '–' : fmtHuf2(v); }
+  function usd0(v){ return v == null ? '–' : fmtUsd(v); }
 
   /* ------------------------------------------------------------------ *
    * Core calculation engine (pure)
    * ------------------------------------------------------------------ */
 
-  function compute(s){
+  function compute(s, invalidFields){
+    invalidFields = invalidFields || [];
+    var warnings = [];
+
+    /* --- bemenet: a cache-elt token a teljes bemenet része --- */
+    var inputTokens  = Math.max(0, parseNum(s.tokens.input));
+    var cachedRaw    = Math.max(0, parseNum(s.tokens.cached));
+    var cachedTokens = Math.min(cachedRaw, inputTokens);
+    var freshTokens  = inputTokens - cachedTokens;
+    var outputTokens = Math.max(0, parseNum(s.tokens.output));
+    var totalTokens  = inputTokens + outputTokens;
+
+    if (cachedRaw > inputTokens){
+      warnings.push('A gyorsítótárazott tokenek (' + fmtInt(cachedRaw) + ') meghaladják a bemeneti tokeneket (' +
+        fmtInt(inputTokens) + '); a számítás ' + fmtInt(inputTokens) + ' cache-elt tokenre korlátozódik.');
+    }
+    if (invalidFields.length){
+      warnings.push('Érvénytelen számérték: ' + invalidFields.join(', ') + ' — 0-ként került beszámításra.');
+    }
+    if (parseNum(s.tokens.input) < 0 || parseNum(s.tokens.cached) < 0 || parseNum(s.tokens.output) < 0){
+      warnings.push('A negatív tokenmennyiségek 0-ként kerültek beszámításra.');
+    }
+
+    /* --- felhőköltség --- */
     var share = clamp(parseNum(s.peakShare), 0, 100) / 100;
+    var billed = {
+      input: freshTokens,
+      cached: cachedTokens,
+      output: outputTokens
+    };
     var perType = {};
-    var peakUsd = 0, offUsd = 0, totalTokens = 0;
+    var peakUsd = 0, offUsd = 0;
 
     TYPES.forEach(function(k){
-      var tok = Math.max(0, parseNum(s.tokens[k]));
+      var tok = billed[k];
       var pp  = Math.max(0, parseNum(s.pricing[k].peak));
       var op  = Math.max(0, parseNum(s.pricing[k].off));
       var pUsd = tok / 1e6 * pp * share;
@@ -512,7 +587,6 @@
       perType[k] = { tokens: tok, peakUsd: pUsd, offUsd: oUsd, usd: pUsd + oUsd };
       peakUsd += pUsd;
       offUsd += oUsd;
-      totalTokens += tok;
     });
 
     var fx = Math.max(0, parseNum(s.fx));
@@ -522,41 +596,95 @@
     var vatHuf = cloudHuf * vatRate;
     var cloudGrossHuf = cloudHuf + vatHuf;
 
+    if (fx <= 0) warnings.push('Az USD/HUF árfolyam 0 — a forintos értékek nem értelmezhetők.');
+
+    /* --- helyi futás: külön bemeneti / cache / kimeneti szakasz --- */
     var watts = Math.max(0, parseNum(s.local.watts));
-    var tps = Math.max(0, parseNum(s.local.tps));
-    var autoSec = tps > 0 ? totalTokens / tps : 0;
-    var runtimeSec = s.local.autoRuntime ? autoSec : Math.max(0, parseNum(s.local.runtimeMin)) * 60;
-    var hours = runtimeSec / 3600;
-    var kwh = watts / 1000 * hours;
-    var localHuf = kwh * Math.max(0, parseNum(s.local.priceHufKwh));
-    var localUsd = fx > 0 ? localHuf / fx : 0;
-    var effTps = runtimeSec > 0 ? totalTokens / runtimeSec : 0;
+    var pre   = Math.max(0, parseNum(s.local.prefillTps));
+    var dec   = Math.max(0, parseNum(s.local.decodeTps));
+    var speedup = Math.max(0, parseNum(s.local.cacheSpeedup));
 
-    var runs = Math.max(0, parseNum(s.batch.runs));
-    var successRate = clamp(parseNum(s.batch.successRate), 0, 100) / 100;
-    var denom = runs * successRate;
+    var prefillSec = freshTokens > 0 ? (pre > 0 ? freshTokens / pre : null) : 0;
+    var cacheSec   = cachedTokens > 0 ? (pre > 0 && speedup > 0 ? cachedTokens / (pre * speedup) : null) : 0;
+    var decodeSec  = outputTokens > 0 ? (dec > 0 ? outputTokens / dec : null) : 0;
+    var autoOk = prefillSec !== null && cacheSec !== null && decodeSec !== null;
+    var autoSec = autoOk ? prefillSec + cacheSec + decodeSec : null;
 
-    var perTask = denom > 0 ? {
-      cloudUsd: cloudUsd / denom,
-      cloudHufGross: cloudGrossHuf / denom,
-      localUsd: localUsd / denom,
-      localHuf: localHuf / denom
-    } : null;
+    var manualMin = Math.max(0, parseNum(s.local.runtimeMin));
+    var runtimeSec = s.local.autoRuntime ? autoSec : manualMin * 60;
+
+    if (s.local.autoRuntime && !autoOk){
+      var missing = [];
+      if (pre <= 0 && (freshTokens > 0 || cachedTokens > 0)) missing.push('bemeneti');
+      if (speedup <= 0 && cachedTokens > 0) missing.push('cache gyorsítási');
+      if (dec <= 0 && outputTokens > 0) missing.push('kimeneti');
+      warnings.push('Automatikus futásidő nem számítható' +
+        (missing.length ? ': a ' + missing.join(' és a ') + ' sebesség 0.' : '.') +
+        ' A helyi költség ezért nem 0 Ft-ként jelenik meg, hanem kiszámíthatatlanként.');
+    }
+    if (!s.local.autoRuntime && manualMin <= 0){
+      warnings.push('A kézi futásidő 0 perc — a helyi költség 0 Ft lesz.');
+    }
+
+    var hours = runtimeSec == null ? null : runtimeSec / 3600;
+    var kwh = hours == null ? null : watts / 1000 * hours;
+    var localHuf = kwh == null ? null : kwh * Math.max(0, parseNum(s.local.priceHufKwh));
+    var localUsd = localHuf == null ? null : (fx > 0 ? localHuf / fx : null);
+
+    /* --- próbálkozások, sikerarány, egy sikeres feladat --- */
+    var runs = Math.max(0, Math.round(parseNum(s.batch.runs)));
+    var successCloud = clamp(parseNum(s.batch.successCloud), 0, 100) / 100;
+    var successLocal = clamp(parseNum(s.batch.successLocal), 0, 100) / 100;
+    var mode = s.batch.mode === 'run' ? 'run' : 'total';
+
+    if (runs < 1) warnings.push('A próbálkozások számának legalább 1-nek kell lennie.');
+
+    var successesCloud = runs * successCloud;
+    var successesLocal = runs * successLocal;
+
+    /* egy futás költsége */
+    var cloudRunUsd = cloudUsd;
+    var cloudRunHuf = cloudHuf;
+    var cloudRunGrossHuf = cloudGrossHuf;
+    var localRunHuf = localHuf;
+
+    /* összesített költség */
+    var cloudTotalUsd = cloudRunUsd * runs;
+    var cloudTotalHuf = cloudRunHuf * runs;
+    var cloudTotalGrossHuf = cloudRunGrossHuf * runs;
+    var localTotalHuf = localRunHuf == null ? null : localRunHuf * runs;
+
+    /* egy sikeres feladatra jutó költség: futásköltség / sikerarány */
+    var perSuccessCloudUsd = successCloud > 0 ? cloudRunUsd / successCloud : null;
+    var perSuccessCloudHuf = successCloud > 0 ? cloudRunGrossHuf / successCloud : null;
+    var perSuccessLocalHuf = (successLocal > 0 && localRunHuf != null) ? localRunHuf / successLocal : null;
+
+    if (successCloud === 0) warnings.push('A felhő sikeraránya 0% — nincs értelmezhető egy sikeres feladatra jutó költség.');
+    if (successLocal === 0) warnings.push('A helyi sikeraránya 0% — nincs értelmezhető egy sikeres feladatra jutó költség.');
+
+    /* a választott mód szerinti megjelenített értékek */
+    var shownCloudHuf = mode === 'total' ? cloudTotalGrossHuf : cloudRunGrossHuf;
+    var shownLocalHuf = mode === 'total' ? localTotalHuf : localRunHuf;
 
     var perMillion = totalTokens > 0 ? {
-      cloudUsd: cloudUsd / (totalTokens / 1e6),
-      cloudHufGross: cloudGrossHuf / (totalTokens / 1e6),
-      localHuf: localHuf / (totalTokens / 1e6),
-      localUsd: localUsd / (totalTokens / 1e6)
+      cloudHufGross: cloudRunGrossHuf / (totalTokens / 1e6),
+      cloudUsd: cloudRunUsd / (totalTokens / 1e6),
+      localHuf: localRunHuf == null ? null : localRunHuf / (totalTokens / 1e6)
     } : null;
 
-    var deltaHuf = cloudGrossHuf - localHuf;
-    var cheaper = deltaHuf > 0 ? 'local' : (deltaHuf < 0 ? 'cloud' : 'equal');
+    var deltaHuf = (shownLocalHuf == null) ? null : shownCloudHuf - shownLocalHuf;
+    var cheaper = deltaHuf == null ? 'unknown' : (deltaHuf > 0 ? 'local' : (deltaHuf < 0 ? 'cloud' : 'equal'));
 
     return {
-      share: share,
-      perType: perType,
+      warnings: warnings,
+      inputTokens: inputTokens,
+      cachedTokens: cachedTokens,
+      cachedRaw: cachedRaw,
+      freshTokens: freshTokens,
+      outputTokens: outputTokens,
+      billed: billed,
       totalTokens: totalTokens,
+      perType: perType,
       peakUsd: peakUsd,
       offUsd: offUsd,
       cloudUsd: cloudUsd,
@@ -565,17 +693,37 @@
       vatHuf: vatHuf,
       cloudGrossHuf: cloudGrossHuf,
       watts: watts,
-      tps: tps,
+      prefillTps: pre,
+      decodeTps: dec,
+      cacheSpeedup: speedup,
+      prefillSec: prefillSec,
+      cacheSec: cacheSec,
+      decodeSec: decodeSec,
+      autoOk: autoOk,
       runtimeSec: runtimeSec,
       hours: hours,
       kwh: kwh,
       localHuf: localHuf,
       localUsd: localUsd,
-      effTps: effTps,
       runs: runs,
-      successRate: successRate,
-      successes: denom,
-      perTask: perTask,
+      mode: mode,
+      successCloud: successCloud,
+      successLocal: successLocal,
+      successesCloud: successesCloud,
+      successesLocal: successesLocal,
+      cloudRunUsd: cloudRunUsd,
+      cloudRunHuf: cloudRunHuf,
+      cloudRunGrossHuf: cloudRunGrossHuf,
+      cloudTotalUsd: cloudTotalUsd,
+      cloudTotalHuf: cloudTotalHuf,
+      cloudTotalGrossHuf: cloudTotalGrossHuf,
+      localRunHuf: localRunHuf,
+      localTotalHuf: localTotalHuf,
+      perSuccessCloudUsd: perSuccessCloudUsd,
+      perSuccessCloudHuf: perSuccessCloudHuf,
+      perSuccessLocalHuf: perSuccessLocalHuf,
+      shownCloudHuf: shownCloudHuf,
+      shownLocalHuf: shownLocalHuf,
       perMillion: perMillion,
       deltaHuf: deltaHuf,
       cheaper: cheaper
@@ -583,101 +731,30 @@
   }
 
   /* ------------------------------------------------------------------ *
-   * Self-checks
+   * Storage (injektálható író a hibakezelés teszteléséhez)
    * ------------------------------------------------------------------ */
 
-  function scenario(over){
-    return deepMerge(clone(DEFAULTS), over || {});
+  var store = {
+    read: function(k){ return localStorage.getItem(k); },
+    write: function(k, v){ localStorage.setItem(k, v); }
+  };
+
+  function loadStore(){
+    try {
+      var raw = store.read(STORE_KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      return (data && typeof data === 'object') ? data : null;
+    } catch (e) { return null; }
   }
 
-  function runSelfChecks(){
-    var out = [];
-    function add(name, ok, detail){ out.push({ name: name, ok: !!ok, detail: detail }); }
-
-    var basePeak = scenario({
-      tokens: { input: 1e6, cached: 0, output: 0 },
-      pricing: { input: { peak: 5, off: 2 }, cached: { peak: 0, off: 0 }, output: { peak: 0, off: 0 } },
-      peakShare: 0
-    });
-    add('0% csúcsidő → tisztán kedvezményes díj',
-        nearly(compute(basePeak).cloudUsd, 2),
-        'várt $2.00, kapott ' + fmtUsd(compute(basePeak).cloudUsd));
-
-    var fullPeak = clone(basePeak);
-    fullPeak.peakShare = 100;
-    add('100% csúcsidő → tisztán csúcsidős díj',
-        nearly(compute(fullPeak).cloudUsd, 5),
-        'várt $5.00, kapott ' + fmtUsd(compute(fullPeak).cloudUsd));
-
-    var ref = scenario({
-      tokens: { input: 1e6, cached: 0, output: 0 },
-      pricing: { input: { peak: 3, off: 3 }, cached: { peak: 0, off: 0 }, output: { peak: 0, off: 0 } },
-      peakShare: 55
-    });
-    add('Referencia: 1M bemeneti token × $3 = $3.00',
-        nearly(compute(ref).cloudUsd, 3),
-        'kapott ' + fmtUsd(compute(ref).cloudUsd));
-
-    var live = compute(state);
-    add('Csúcsidős + kedvezményes rész = felhő összköltség',
-        nearly(live.peakUsd + live.offUsd, live.cloudUsd),
-        fmtUsd(live.peakUsd) + ' + ' + fmtUsd(live.offUsd) + ' = ' + fmtUsd(live.cloudUsd));
-
-    var sumTokens = live.perType.input.tokens + live.perType.cached.tokens + live.perType.output.tokens;
-    add('Tokenösszeg = bemeneti + gyorsítótárazott + kimeneti',
-        nearly(sumTokens, live.totalTokens),
-        fmtInt(live.totalTokens) + ' token');
-
-    var energy = scenario({ local: { watts: 1000, autoRuntime: false, runtimeMin: 60, priceHufKwh: 100 } });
-    add('Energia: 1000 W × 1 óra × 100 Ft/kWh = 100 Ft',
-        nearly(compute(energy).localHuf, 100),
-        'kapott ' + fmtHuf2(compute(energy).localHuf));
-
-    var zeroWatt = scenario({ local: { watts: 0 } });
-    add('0 W fogyasztás → 0 Ft villanyköltség',
-        compute(zeroWatt).localHuf === 0,
-        'kapott ' + fmtHuf2(compute(zeroWatt).localHuf));
-
-    var vat = scenario({ tokens: { input: 1e6, cached: 0, output: 0 }, pricing: { input: { peak: 10, off: 10 }, cached: { peak: 0, off: 0 }, output: { peak: 0, off: 0 } }, peakShare: 100, fx: 100, vat: 27 });
-    var vr = compute(vat);
-    add('ÁFA: $10 × 100 Ft = 1000 Ft nettó, 27% → 270 Ft',
-        nearly(vr.cloudHuf, 1000) && nearly(vr.vatHuf, 270) && nearly(vr.cloudGrossHuf, 1270),
-        'nettó ' + fmtHuf2(vr.cloudHuf) + ', áfa ' + fmtHuf2(vr.vatHuf));
-
-    var fxc = scenario({ fx: 400 });
-    add('Árfolyam: $100 × 400 = 40 000 Ft',
-        nearly(compute(fxc).cloudHuf, compute(fxc).cloudUsd * 400),
-        fmtHuf(compute(fxc).cloudHuf) + ' / ' + fmtUsd(compute(fxc).cloudUsd));
-
-    var rt = scenario({ tokens: { input: 600, cached: 0, output: 0 }, local: { tps: 20, autoRuntime: true } });
-    add('Futásidő: 600 token / 20 token/mp = 30 mp',
-        nearly(compute(rt).runtimeSec, 30),
-        'kapott ' + (compute(rt).runtimeSec).toFixed(2) + ' mp');
-
-    var task = scenario({
-      tokens: { input: 1e6, cached: 0, output: 0 },
-      pricing: { input: { peak: 100, off: 100 }, cached: { peak: 0, off: 0 }, output: { peak: 0, off: 0 } },
-      peakShare: 100, fx: 1, vat: 0,
-      batch: { runs: 10, successRate: 50 }
-    });
-    var tr = compute(task);
-    add('Sikeres feladat: $100 / (10 futás × 50%) = $20.00',
-        nearly(tr.perTask.cloudUsd, 20),
-        'kapott ' + fmtUsd(tr.perTask.cloudUsd));
-
-    add('Különbség = felhő bruttó − helyi költség',
-        nearly(live.deltaHuf, live.cloudGrossHuf - live.localHuf),
-        fmtHuf(live.deltaHuf));
-
-    add('USD → HUF → USD körjárás hibamentes',
-        nearly(compute(scenario({ fx: 355 })).cloudHuf / 355, compute(scenario({ fx: 355 })).cloudUsd),
-        'eltérés < 1e-9');
-
-    add('Beviteli formátum: "1 234,5" és "1.234,56"',
-        nearly(parseNum('1 234,5'), 1234.5) && nearly(parseNum('1.234,56'), 1234.56) && nearly(parseNum('1.234.567'), 1234567),
-        '1234,5 / 1234,56 / 1234567');
-
-    return out;
+  function saveStore(){
+    try {
+      store.write(STORE_KEY, JSON.stringify({ settings: state, measurements: measurements }));
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   /* ------------------------------------------------------------------ *
@@ -687,51 +764,45 @@
   var state = clone(DEFAULTS);
   var measurements = [];
 
-  function loadStore(){
-    try {
-      var raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return null;
-      var data = JSON.parse(raw);
-      return (data && typeof data === 'object') ? data : null;
-    } catch (e) { return null; }
-  }
+  var inputInvalid = [];
 
-  function saveStore(){
-    try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({ settings: state, measurements: measurements }));
-    } catch (e) { /* private mode / file:// restrictions: az app tovább működik */ }
+  function markInvalid(id, label){
+    var e = el(id);
+    var bad = textInvalid(e.value);
+    if (bad) inputInvalid.push(label);
+    if (e.classList) e.classList.toggle('invalid', bad);
+    return parseNum(e.value);
   }
-
-  var INPUT_IDS = [
-    'tok-input','tok-cached','tok-output',
-    'p-input-peak','p-input-off','p-cached-peak','p-cached-off','p-output-peak','p-output-off',
-    'fx','vat','l-watts','l-tps','l-price','l-runtime','b-runs','b-success'
-  ];
 
   function readInputs(){
-    state.tokens.input  = parseNum(el('tok-input').value);
-    state.tokens.cached = parseNum(el('tok-cached').value);
-    state.tokens.output = parseNum(el('tok-output').value);
+    inputInvalid = [];
 
-    state.pricing.input.peak   = parseNum(el('p-input-peak').value);
-    state.pricing.input.off    = parseNum(el('p-input-off').value);
-    state.pricing.cached.peak  = parseNum(el('p-cached-peak').value);
-    state.pricing.cached.off   = parseNum(el('p-cached-off').value);
-    state.pricing.output.peak  = parseNum(el('p-output-peak').value);
-    state.pricing.output.off   = parseNum(el('p-output-off').value);
+    state.tokens.input  = markInvalid('tok-input', 'bemeneti token');
+    state.tokens.cached = markInvalid('tok-cached', 'gyorsítótárazott token');
+    state.tokens.output = markInvalid('tok-output', 'kimeneti token');
+
+    state.pricing.input.peak   = markInvalid('p-input-peak', 'bemeneti ár');
+    state.pricing.input.off    = markInvalid('p-input-off', 'bemeneti kedvezményes ár');
+    state.pricing.cached.peak  = markInvalid('p-cached-peak', 'cache ár');
+    state.pricing.cached.off   = markInvalid('p-cached-off', 'cache kedvezményes ár');
+    state.pricing.output.peak  = markInvalid('p-output-peak', 'kimeneti ár');
+    state.pricing.output.off   = markInvalid('p-output-off', 'kimeneti kedvezményes ár');
 
     state.peakShare = clamp(parseNum(el('peakShare').value), 0, 100);
-    state.fx  = parseNum(el('fx').value);
-    state.vat = parseNum(el('vat').value);
+    state.fx  = markInvalid('fx', 'árfolyam');
+    state.vat = markInvalid('vat', 'áfa');
 
-    state.local.watts        = parseNum(el('l-watts').value);
-    state.local.tps          = parseNum(el('l-tps').value);
-    state.local.priceHufKwh  = parseNum(el('l-price').value);
+    state.local.watts        = markInvalid('l-watts', 'gépfogyasztás');
+    state.local.priceHufKwh  = markInvalid('l-price', 'villanyár');
+    state.local.prefillTps   = markInvalid('l-prefill', 'bemeneti sebesség');
+    state.local.decodeTps    = markInvalid('l-decode', 'kimeneti sebesség');
+    state.local.cacheSpeedup = markInvalid('l-cache', 'cache gyorsítás');
     state.local.autoRuntime  = el('l-auto').checked;
-    state.local.runtimeMin   = parseNum(el('l-runtime').value);
+    state.local.runtimeMin   = markInvalid('l-runtime', 'futásidő');
 
-    state.batch.runs        = parseNum(el('b-runs').value);
-    state.batch.successRate = clamp(parseNum(el('b-success').value), 0, 100);
+    state.batch.runs         = Math.round(markInvalid('b-runs', 'próbálkozások'));
+    state.batch.successCloud = clamp(markInvalid('b-success-cloud', 'felhő sikerarány'), 0, 100);
+    state.batch.successLocal = clamp(markInvalid('b-success-local', 'helyi sikerarány'), 0, 100);
   }
 
   function setVal(id, v){
@@ -756,14 +827,25 @@
     setVal('vat', state.vat);
 
     setVal('l-watts', state.local.watts);
-    setVal('l-tps', state.local.tps);
     setVal('l-price', state.local.priceHufKwh);
-    setVal('l-runtime', state.local.runtimeMin);
+    setVal('l-prefill', state.local.prefillTps);
+    setVal('l-decode', state.local.decodeTps);
+    setVal('l-cache', state.local.cacheSpeedup);
+
     el('l-auto').checked = !!state.local.autoRuntime;
     el('l-runtime').disabled = !!state.local.autoRuntime;
+    /* automatikus módban a számított értéket írjuk a mezőbe, így a váltás
+       nem viszi át a korábbi, elavult kézi értéket */
+    if (state.local.autoRuntime){
+      var r = compute(state, inputInvalid);
+      if (r.runtimeSec != null) setVal('l-runtime', (Math.round(r.runtimeSec / 60 * 100) / 100));
+    } else {
+      setVal('l-runtime', state.local.runtimeMin);
+    }
 
     setVal('b-runs', state.batch.runs);
-    setVal('b-success', state.batch.successRate);
+    setVal('b-success-cloud', state.batch.successCloud);
+    setVal('b-success-local', state.batch.successLocal);
 
     var slider = el('peakShare');
     if (document.activeElement !== slider) slider.value = String(state.peakShare);
@@ -776,56 +858,99 @@
 
   function setBar(id, value, max){
     var bar = el(id);
+    if (value == null){ bar.style.width = '0%'; return; }
     var pct = max > 0 ? clamp(value / max * 100, 0, 100) : 0;
     bar.style.width = (value > 0 ? Math.max(pct, 1.5) : 0) + '%';
   }
 
+  function paintWarnings(r){
+    var box = el('warnings');
+    box.textContent = '';
+    r.warnings.forEach(function(w){
+      var row = document.createElement('div');
+      row.className = 'warn';
+      var mk = document.createElement('span');
+      mk.className = 'mk';
+      mk.textContent = '!';
+      var txt = document.createElement('span');
+      txt.textContent = w;
+      row.appendChild(mk);
+      row.appendChild(txt);
+      box.appendChild(row);
+    });
+  }
+
+  /* automatikus módban a számított futásidőt írjuk a mezőbe, hogy a kézi
+     módra váltás ne egy elavult értékkel induljon */
+  function syncRuntimeField(r){
+    var e = el('l-runtime');
+    if (!state.local.autoRuntime) return;
+    if (document.activeElement === e) return;
+    e.value = r.runtimeSec == null ? '' : String(Math.round(r.runtimeSec / 60 * 100) / 100);
+  }
+
   function paint(r){
     el('badge-ver').textContent = 'v' + APP_VERSION;
-
+    syncRuntimeField(r);
+    el('tok-fresh').textContent = fmtInt(r.freshTokens) + ' token';
     el('tok-total').textContent = fmtInt(r.totalTokens) + ' token';
     el('fx-note').textContent = fmtInt(parseNum(state.fx));
-    el('b-note').textContent = F2.format(r.successes) + ' db';
+    el('b-note-cloud').textContent = F2.format(r.successesCloud) + ' db';
+    el('b-note-local').textContent = F2.format(r.successesLocal) + ' db';
     el('peak-label').textContent = fmtPct(parseNum(state.peakShare));
 
+    el('mode-run').classList.toggle('on', r.mode === 'run');
+    el('mode-total').classList.toggle('on', r.mode === 'total');
+
+    paintWarnings(r);
+
     /* összes költség kártya */
-    el('t-cloud-usd').textContent = fmtUsd(r.cloudUsd);
-    el('t-cloud-huf').textContent = fmtHuf(r.cloudHuf);
-    el('t-cloud-vat').textContent = fmtHuf(r.vatHuf) + ' (' + F0.format(parseNum(state.vat)) + '%)';
-    el('t-local-huf').textContent = fmtHuf2(r.localHuf);
-    el('t-delta').textContent = (r.deltaHuf >= 0 ? '+' : '−') + fmtHuf(Math.abs(r.deltaHuf));
+    el('t-cloud-run-usd').textContent = fmtUsd(r.cloudRunUsd);
+    el('t-cloud-run-huf').textContent = fmtHuf(r.cloudRunHuf);
+    el('t-cloud-total').textContent = fmtHuf(r.cloudTotalGrossHuf);
+    el('t-local-run').textContent = huf2(r.localRunHuf);
+    el('t-local-total').textContent = huf0(r.localTotalHuf);
+    el('t-delta').textContent = r.deltaHuf == null ? '–'
+      : (r.deltaHuf >= 0 ? '+' : '−') + fmtHuf(Math.abs(r.deltaHuf));
 
     var verdict = el('pill-verdict');
-    if (r.cloudGrossHuf === 0 && r.localHuf === 0){ verdict.textContent = 'nincs adat'; }
-    else if (r.cheaper === 'local'){ verdict.textContent = 'helyi olcsóbb'; }
-    else if (r.cheaper === 'cloud'){ verdict.textContent = 'felhő olcsóbb'; }
-    else { verdict.textContent = 'egyenlő'; }
+    if (r.cheaper === 'unknown') verdict.textContent = 'helyi adat hiányzik';
+    else if (r.cheaper === 'local') verdict.textContent = 'helyi olcsóbb';
+    else if (r.cheaper === 'cloud') verdict.textContent = 'felhő olcsóbb';
+    else verdict.textContent = 'egyenlő';
 
     /* KPI-k */
-    el('k-cloud').textContent = fmtHuf(r.cloudGrossHuf);
-    el('k-cloud-sub').textContent = fmtUsd(r.cloudUsd) + ' nettó · áfa ' + fmtHuf(r.vatHuf);
-    el('k-local').textContent = fmtHuf2(r.localHuf);
-    el('k-local-sub').textContent = F3.format(r.kwh) + ' kWh · ' + fmtUsd(r.localUsd) + ' egyenérték';
+    el('k-cloud-label').textContent = r.mode === 'total'
+      ? 'Felhős API · ' + r.runs + ' futás · bruttó'
+      : 'Felhős API · egy futás · bruttó';
+    el('k-cloud').textContent = fmtHuf(r.shownCloudHuf);
+    el('k-cloud-sub').textContent = fmtUsd(r.mode === 'total' ? r.cloudTotalUsd : r.cloudRunUsd) +
+      ' nettó · egy futás ' + fmtHuf(r.cloudRunGrossHuf);
 
-    var saveVal = Math.abs(r.deltaHuf);
-    el('k-save').textContent = fmtHuf(saveVal);
-    if (r.cloudGrossHuf > 0 || r.localHuf > 0){
-      var pct = r.cloudGrossHuf > 0 ? saveVal / Math.max(r.cloudGrossHuf, r.localHuf) * 100 : 0;
+    el('k-local-label').textContent = r.mode === 'total' ? 'Helyi modell · összes villany' : 'Helyi modell · villany / futás';
+    el('k-local').textContent = huf2(r.shownLocalHuf);
+    el('k-local-sub').textContent = r.runtimeSec == null
+      ? 'a futásidő nem számítható (sebesség 0)'
+      : F3.format(r.kwh) + ' kWh / futás · ' + F2.format(r.runtimeSec / 60) + ' perc';
+
+    if (r.deltaHuf == null){
+      el('k-save').textContent = '–';
+      el('k-save-sub').textContent = 'a helyi költség nem számítható';
+    } else {
+      el('k-save').textContent = fmtHuf(Math.abs(r.deltaHuf));
+      var base = Math.max(r.shownCloudHuf, r.shownLocalHuf);
+      var pct = base > 0 ? Math.abs(r.deltaHuf) / base * 100 : 0;
       el('k-save-sub').textContent = r.cheaper === 'equal' ? 'a két opció azonos költségű'
         : ((r.cheaper === 'local' ? 'helyi' : 'felhő') + ' előny · ' + F0.format(pct) + '%');
-    } else {
-      el('k-save-sub').textContent = 'nincs összehasonlítható adat';
     }
 
-    if (r.perTask){
-      el('k-per-task').textContent = fmtHuf2(r.perTask.cloudHufGross);
-      el('k-per-task-sub').textContent = fmtUsd(r.perTask.cloudUsd) + ' nettó · helyi: ' + fmtHuf2(r.perTask.localHuf);
-    } else {
-      el('k-per-task').textContent = '–';
-      el('k-per-task-sub').textContent = 'nincs sikeres futás (0 futás vagy 0% sikerarány)';
-    }
+    el('k-per-task').textContent = r.perSuccessCloudHuf == null ? '–' : fmtHuf2(r.perSuccessCloudHuf);
+    el('k-per-task-sub').textContent = r.perSuccessCloudUsd == null
+      ? '0% sikerarány mellett nem értelmezhető'
+      : fmtUsd(r.perSuccessCloudUsd) + ' nettó · helyi: ' + huf2(r.perSuccessLocalHuf);
 
-    el('pill-scenario').textContent = fmtInt(r.totalTokens) + ' token · ' + F2.format(r.successes) + ' sikeres futás';
+    el('pill-scenario').textContent = fmtInt(r.totalTokens) + ' token · ' + r.runs + ' próbálkozás · ' +
+      F0.format(r.successCloud * 100) + '% / ' + F0.format(r.successLocal * 100) + '% siker';
 
     /* felhő bontás */
     el('cb-input').textContent  = fmtUsd(r.perType.input.usd);
@@ -833,49 +958,261 @@
     el('cb-output').textContent = fmtUsd(r.perType.output.usd);
     el('cb-peak').textContent   = fmtUsd(r.peakUsd);
     el('cb-off').textContent    = fmtUsd(r.offUsd);
-    el('cb-total').textContent  = fmtHuf(r.cloudGrossHuf);
+    el('cb-total').textContent  = fmtHuf(r.cloudRunGrossHuf);
 
     /* helyi bontás */
-    el('l-out-runtime').textContent = F2.format(r.runtimeSec / 60) + ' perc';
-    el('l-out-tps').textContent     = F2.format(r.effTps) + ' token/mp';
-    el('l-out-kwh').textContent     = F3.format(r.kwh) + ' kWh';
-    el('l-out-cost').textContent    = fmtHuf2(r.localHuf);
+    el('l-sec-prefill').textContent = fmtSec(r.prefillSec);
+    el('l-sec-cache').textContent   = fmtSec(r.cacheSec);
+    el('l-sec-decode').textContent  = fmtSec(r.decodeSec);
+    el('l-out-runtime').textContent = r.runtimeSec == null ? '–' : F2.format(r.runtimeSec / 60) + ' perc';
+    el('l-out-kwh').textContent     = r.kwh == null ? '–' : F3.format(r.kwh) + ' kWh';
+    el('l-out-cost').textContent    = huf2(r.localRunHuf);
 
-    el('lb-runtime').textContent = F2.format(r.runtimeSec / 60) + ' perc (' + F0.format(r.runtimeSec) + ' mp)';
-    el('lb-watts').textContent   = F0.format(r.watts) + ' W';
-    el('lb-kwh').textContent     = F3.format(r.kwh) + ' kWh';
-    el('lb-price').textContent   = F0.format(parseNum(state.local.priceHufKwh)) + ' Ft/kWh';
-    el('lb-per-million').textContent = r.perMillion ? fmtHuf2(r.perMillion.localHuf) : '–';
-    el('lb-total').textContent   = fmtHuf2(r.localHuf);
+    el('lb-runtime').textContent = r.runtimeSec == null ? '–'
+      : F2.format(r.runtimeSec / 60) + ' perc (' + F0.format(r.runtimeSec) + ' mp)';
+    el('lb-watts').textContent = F0.format(r.watts) + ' W';
+    el('lb-kwh').textContent   = r.kwh == null ? '–' : F3.format(r.kwh) + ' kWh';
+    el('lb-price').textContent = F0.format(parseNum(state.local.priceHufKwh)) + ' Ft/kWh';
+    el('lb-per-million').textContent = r.perMillion && r.perMillion.localHuf != null
+      ? fmtHuf2(r.perMillion.localHuf) : '–';
+    el('lb-total').textContent = huf2(r.localRunHuf);
 
     /* diagramok */
-    var totalMax = Math.max(r.cloudGrossHuf, r.localHuf);
-    setBar('bar-cloud-total', r.cloudGrossHuf, totalMax);
-    setBar('bar-local-total', r.localHuf, totalMax);
-    el('bar-cloud-total-v').textContent = fmtHuf(r.cloudGrossHuf);
-    el('bar-local-total-v').textContent = fmtHuf(r.localHuf);
+    el('chart1-title').textContent = r.mode === 'total'
+      ? 'Összes költség · ' + r.runs + ' futás (HUF bruttó)'
+      : 'Egy futás költsége (HUF bruttó)';
 
-    var taskMax = r.perTask ? Math.max(r.perTask.cloudHufGross, r.perTask.localHuf) : 0;
-    setBar('bar-cloud-task', r.perTask ? r.perTask.cloudHufGross : 0, taskMax);
-    setBar('bar-local-task', r.perTask ? r.perTask.localHuf : 0, taskMax);
-    el('bar-cloud-task-v').textContent = r.perTask ? fmtHuf2(r.perTask.cloudHufGross) : '–';
-    el('bar-local-task-v').textContent = r.perTask ? fmtHuf2(r.perTask.localHuf) : '–';
+    var totalMax = Math.max(r.shownCloudHuf, r.shownLocalHuf == null ? 0 : r.shownLocalHuf);
+    setBar('bar-cloud-total', r.shownCloudHuf, totalMax);
+    setBar('bar-local-total', r.shownLocalHuf, totalMax);
+    el('bar-cloud-total-v').textContent = fmtHuf(r.shownCloudHuf);
+    el('bar-local-total-v').textContent = huf0(r.shownLocalHuf);
 
-    var mmax = r.perMillion ? Math.max(r.perMillion.cloudHufGross, r.perMillion.localHuf) : 0;
+    var taskMax = Math.max(r.perSuccessCloudHuf || 0, r.perSuccessLocalHuf || 0);
+    setBar('bar-cloud-task', r.perSuccessCloudHuf, taskMax);
+    setBar('bar-local-task', r.perSuccessLocalHuf, taskMax);
+    el('bar-cloud-task-v').textContent = huf2(r.perSuccessCloudHuf);
+    el('bar-local-task-v').textContent = huf2(r.perSuccessLocalHuf);
+
+    var mmax = r.perMillion ? Math.max(r.perMillion.cloudHufGross, r.perMillion.localHuf || 0) : 0;
     setBar('bar-cloud-m', r.perMillion ? r.perMillion.cloudHufGross : 0, mmax);
     setBar('bar-local-m', r.perMillion ? r.perMillion.localHuf : 0, mmax);
     el('bar-cloud-m-v').textContent = r.perMillion ? fmtHuf(r.perMillion.cloudHufGross) : '–';
-    el('bar-local-m-v').textContent = r.perMillion ? fmtHuf(r.perMillion.localHuf) : '–';
+    el('bar-local-m-v').textContent = r.perMillion && r.perMillion.localHuf != null ? fmtHuf(r.perMillion.localHuf) : '–';
 
     el('pill-cmp').textContent = r.cheaper === 'local' ? 'helyi modell olcsóbb'
-      : r.cheaper === 'cloud' ? 'felhős API olcsóbb' : 'kiegyenlített';
+      : r.cheaper === 'cloud' ? 'felhős API olcsóbb'
+      : r.cheaper === 'equal' ? 'kiegyenlített' : 'helyi adat hiányzik';
 
     paintChecks();
   }
 
+  /* ------------------------------------------------------------------ *
+   * Self-checks
+   * ------------------------------------------------------------------ */
+
+  function scenario(over){
+    return deepMerge(clone(DEFAULTS), over || {});
+  }
+
+  function runSelfChecks(){
+    var out = [];
+    function add(name, ok, detail){ out.push({ name: name, ok: !!ok, detail: detail }); }
+
+    /* --- 1. cache-elszámolás --- */
+    var cache = compute(scenario({
+      tokens: { input: 1e6, cached: 400000, output: 0 },
+      pricing: { input: { peak: 10, off: 10 }, cached: { peak: 1, off: 1 }, output: { peak: 0, off: 0 } },
+      peakShare: 100
+    }));
+    add('Cache: 1M bemenet, 400k cache-elt → 600k × $10 + 400k × $1 = $6.40',
+        nearly(cache.cloudUsd, 6.4),
+        'kapott ' + fmtUsd(cache.cloudUsd));
+
+    add('Cache: a cache-elt token levonódik a normál bemenetből',
+        nearly(cache.freshTokens, 600000) && nearly(cache.billed.cached, 400000) && nearly(cache.billed.input, 600000),
+        'nem cache-elt ' + fmtInt(cache.freshTokens) + ' / cache-elt ' + fmtInt(cache.cachedTokens));
+
+    var cacheClamp = compute(scenario({
+      tokens: { input: 1e6, cached: 2000000, output: 0 },
+      pricing: { input: { peak: 10, off: 10 }, cached: { peak: 1, off: 1 }, output: { peak: 0, off: 0 } },
+      peakShare: 100
+    }));
+    add('Cache: cache > bemenet esetén a bemenetre korlátoz',
+        nearly(cacheClamp.cachedTokens, 1e6) && nearly(cacheClamp.freshTokens, 0) && nearly(cacheClamp.cloudUsd, 1) &&
+        cacheClamp.warnings.length > 0,
+        'cache-elt ' + fmtInt(cacheClamp.cachedTokens) + ', nem cache-elt ' + fmtInt(cacheClamp.freshTokens));
+
+    var cacheTotal = compute(scenario({ tokens: { input: 1e6, cached: 400000, output: 100000 } }));
+    add('Cache: a teljes token nem duplázza a cache-elt mennyiséget',
+        nearly(cacheTotal.totalTokens, 1100000),
+        'összes ' + fmtInt(cacheTotal.totalTokens) + ' token');
+
+    /* --- 2. sikeres feladatra jutó költség --- */
+    var perRun = compute(scenario({
+      tokens: { input: 1e6, cached: 0, output: 0 },
+      pricing: { input: { peak: 100, off: 100 }, cached: { peak: 0, off: 0 }, output: { peak: 0, off: 0 } },
+      peakShare: 100, fx: 1, vat: 0,
+      batch: { runs: 10, successCloud: 50, successLocal: 50, mode: 'total' }
+    }));
+    add('Siker: 10 próba, 50%, $100/próba → $200 / sikeres',
+        nearly(perRun.perSuccessCloudUsd, 200),
+        'kapott ' + fmtUsd(perRun.perSuccessCloudUsd));
+
+    add('Siker: összesített módban a teljes költség $1000',
+        nearly(perRun.cloudTotalUsd, 1000),
+        'kapott ' + fmtUsd(perRun.cloudTotalUsd));
+
+    var perRun1 = compute(scenario({
+      tokens: { input: 1e6, cached: 0, output: 0 },
+      pricing: { input: { peak: 100, off: 100 }, cached: { peak: 0, off: 0 }, output: { peak: 0, off: 0 } },
+      peakShare: 100, fx: 1, vat: 0,
+      batch: { runs: 1, successCloud: 50, successLocal: 50, mode: 'run' }
+    }));
+    add('Siker: a sikeresre jutó költség független a próbálkozások számától',
+        nearly(perRun1.perSuccessCloudUsd, perRun.perSuccessCloudUsd) && nearly(perRun1.shownCloudHuf, 100),
+        'futásonkénti ' + fmtHuf(perRun1.shownCloudHuf) + ' · /siker ' + fmtUsd(perRun1.perSuccessCloudUsd));
+
+    var mixed = compute(scenario({
+      local: { watts: 1000, autoRuntime: false, runtimeMin: 60, priceHufKwh: 100 },
+      fx: 1, vat: 0,
+      batch: { runs: 4, successCloud: 50, successLocal: 100, mode: 'total' }
+    }));
+    add('Siker: a felhő és a helyi sikerarány külön állítható',
+        nearly(mixed.perSuccessCloudUsd, mixed.cloudRunUsd / 0.5) &&
+        nearly(mixed.perSuccessLocalHuf, mixed.localRunHuf / 1),
+        'felhő ' + usd0(mixed.perSuccessCloudUsd) + ' · helyi ' + huf2(mixed.perSuccessLocalHuf));
+
+    /* --- 3. helyi futtatás --- */
+    var timing = compute(scenario({
+      tokens: { input: 1000, cached: 400, output: 1000 },
+      local: { prefillTps: 120, decodeTps: 50, cacheSpeedup: 5, autoRuntime: true }
+    }));
+    /* 600/120 = 5 s + 400/600 = 0.6667 s + 1000/50 = 20 s */
+    add('Helyi: 600 bemenet@120 + 400 cache@600 + 1000 kimenet@50 = 25,67 mp',
+        nearly(timing.runtimeSec, 5 + 400 / 600 + 20),
+        'kapott ' + F2.format(timing.runtimeSec) + ' mp');
+
+    add('Helyi: a három szakasz összege adja a futásidőt',
+        nearly(timing.prefillSec + timing.cacheSec + timing.decodeSec, timing.runtimeSec),
+        fmtSec(timing.prefillSec) + ' + ' + fmtSec(timing.cacheSec) + ' + ' + fmtSec(timing.decodeSec));
+
+    var zeroSpeed = compute(scenario({
+      tokens: { input: 1000, cached: 0, output: 1000 },
+      local: { prefillTps: 0, decodeTps: 0, autoRuntime: true, watts: 500, priceHufKwh: 100 }
+    }));
+    add('Helyi: 0 sebesség nem ad 0 Ft-ot (nincs számítható költség)',
+        zeroSpeed.runtimeSec === null && zeroSpeed.localHuf === null && zeroSpeed.warnings.length > 0,
+        'futásidő ' + (zeroSpeed.runtimeSec === null ? 'nincs' : 'van') + ', költség ' + huf2(zeroSpeed.localHuf));
+
+    var zeroDecodeOk = compute(scenario({
+      tokens: { input: 1200, cached: 0, output: 0 },
+      local: { prefillTps: 120, decodeTps: 0, autoRuntime: true, watts: 1000, priceHufKwh: 100 }
+    }));
+    add('Helyi: 0 kimeneti token mellett a 0 generálási sebesség nem hiba',
+        zeroDecodeOk.runtimeSec != null && nearly(zeroDecodeOk.runtimeSec, 10),
+        'kapott ' + F2.format(zeroDecodeOk.runtimeSec || 0) + ' mp');
+
+    var manual = compute(scenario({
+      tokens: { input: 1000, cached: 0, output: 1000 },
+      local: { watts: 1000, prefillTps: 0, decodeTps: 0, autoRuntime: false, runtimeMin: 60, priceHufKwh: 100 }
+    }));
+    add('Helyi: kézi futásidő 0 sebesség mellett is 100 Ft/óra',
+        nearly(manual.localHuf, 100),
+        'kapott ' + huf2(manual.localHuf));
+
+    /* --- 4. felületi viselkedés --- */
+    add('Bemenet: érvénytelen szám felismerése',
+        textInvalid('12abc') === true && textInvalid('1 234,5') === false && textInvalid('') === false,
+        '"12abc" → hiba, "1 234,5" → rendben');
+
+    add('Bemenet: negatív token 0-ként számolódik',
+        compute(scenario({ tokens: { input: -5000, cached: 0, output: 0 } })).inputTokens === 0,
+        'bemenet 0');
+
+    var badRuns = compute(scenario({ batch: { runs: 0, successCloud: 50, successLocal: 50 } }));
+    add('Bemenet: 0 próbálkozás figyelmeztetést ad',
+        badRuns.warnings.length > 0 && badRuns.perSuccessCloudUsd !== null,
+        badRuns.warnings.length + ' figyelmeztetés');
+
+    var realWrite = store.write;
+    store.write = function(){ throw new Error('tároló hiba'); };
+    var failedSave = saveStore();
+    store.write = realWrite;
+    add('Mentés: sikertelen írás esetén nincs siker-visszajelzés',
+        failedSave === false,
+        'saveStore() → ' + failedSave);
+
+    var restoredSave = saveStore();
+    add('Mentés: helyreállt tárolóval újra sikeres',
+        restoredSave === true,
+        'saveStore() → ' + restoredSave);
+
+    /* --- meglévő alapellenőrzések --- */
+    var basePeak = compute(scenario({
+      tokens: { input: 1e6, cached: 0, output: 0 },
+      pricing: { input: { peak: 5, off: 2 }, cached: { peak: 0, off: 0 }, output: { peak: 0, off: 0 } },
+      peakShare: 0
+    }));
+    add('0% csúcsidő → tisztán kedvezményes díj',
+        nearly(basePeak.cloudUsd, 2),
+        'várt $2.00, kapott ' + fmtUsd(basePeak.cloudUsd));
+
+    var fullPeak = compute(scenario({
+      tokens: { input: 1e6, cached: 0, output: 0 },
+      pricing: { input: { peak: 5, off: 2 }, cached: { peak: 0, off: 0 }, output: { peak: 0, off: 0 } },
+      peakShare: 100
+    }));
+    add('100% csúcsidő → tisztán csúcsidős díj',
+        nearly(fullPeak.cloudUsd, 5),
+        'várt $5.00, kapott ' + fmtUsd(fullPeak.cloudUsd));
+
+    var live = compute(state, inputInvalid);
+    add('Csúcsidős + kedvezményes rész = felhő összköltség',
+        nearly(live.peakUsd + live.offUsd, live.cloudUsd),
+        fmtUsd(live.peakUsd) + ' + ' + fmtUsd(live.offUsd) + ' = ' + fmtUsd(live.cloudUsd));
+
+    var sumBilled = live.billed.input + live.billed.cached + live.billed.output;
+    add('Számlázott tokenek = nem cache-elt + cache-elt + kimeneti',
+        nearly(sumBilled, live.totalTokens),
+        fmtInt(live.totalTokens) + ' token');
+
+    var energy = compute(scenario({ local: { watts: 1000, autoRuntime: false, runtimeMin: 60, priceHufKwh: 100 } }));
+    add('Energia: 1000 W × 1 óra × 100 Ft/kWh = 100 Ft',
+        nearly(energy.localHuf, 100),
+        'kapott ' + fmtHuf2(energy.localHuf));
+
+    var zeroWatt = compute(scenario({ local: { watts: 0 } }));
+    add('0 W fogyasztás → 0 Ft villanyköltség',
+        zeroWatt.localHuf === 0,
+        'kapott ' + fmtHuf2(zeroWatt.localHuf));
+
+    var vat = compute(scenario({
+      tokens: { input: 1e6, cached: 0, output: 0 },
+      pricing: { input: { peak: 10, off: 10 }, cached: { peak: 0, off: 0 }, output: { peak: 0, off: 0 } },
+      peakShare: 100, fx: 100, vat: 27
+    }));
+    add('ÁFA: $10 × 100 Ft = 1000 Ft nettó, 27% → 270 Ft',
+        nearly(vat.cloudHuf, 1000) && nearly(vat.vatHuf, 270) && nearly(vat.cloudGrossHuf, 1270),
+        'nettó ' + fmtHuf2(vat.cloudHuf) + ', áfa ' + fmtHuf2(vat.vatHuf));
+
+    var fxc = compute(scenario({ fx: 400 }));
+    add('Árfolyam: nettó HUF = nettó USD × árfolyam',
+        nearly(fxc.cloudHuf, fxc.cloudUsd * 400),
+        fmtHuf(fxc.cloudHuf) + ' = ' + fmtUsd(fxc.cloudUsd) + ' × 400');
+
+    add('Beviteli formátum: "1 234,5" és "1.234,56"',
+        nearly(parseNum('1 234,5'), 1234.5) && nearly(parseNum('1.234,56'), 1234.56) && nearly(parseNum('1.234.567'), 1234567),
+        '1234,5 / 1234,56 / 1234567');
+
+    return out;
+  }
+
   function paintChecks(){
     var checks = runSelfChecks();
-    var ok = checks.filter(function(c){ return c.ok; }).length;
+    var ok = 0;
+    checks.forEach(function(c){ if (c.ok) ok++; });
+
     var summary = el('check-summary');
     summary.textContent = ok + ' / ' + checks.length + ' ellenőrzés rendben';
     summary.className = 'pill ' + (ok === checks.length ? 'ok' : 'bad');
@@ -949,15 +1286,15 @@
 
       var tdCloud = document.createElement('td');
       tdCloud.className = 'num';
-      tdCloud.textContent = fmtHuf(m.result.cloudGrossHuf);
+      tdCloud.textContent = fmtHuf(m.result.cloudTotalGrossHuf);
 
       var tdLocal = document.createElement('td');
       tdLocal.className = 'num';
-      tdLocal.textContent = fmtHuf2(m.result.localHuf);
+      tdLocal.textContent = huf2(m.result.localRunHuf);
 
       var tdPer = document.createElement('td');
       tdPer.className = 'num';
-      tdPer.textContent = m.result.perTaskCloudHuf != null ? fmtHuf2(m.result.perTaskCloudHuf) : '–';
+      tdPer.textContent = huf2(m.result.perSuccessCloudHuf);
 
       var tdAct = document.createElement('td');
       tdAct.className = 'num';
@@ -985,7 +1322,7 @@
     var label = (labelInput.value || '').trim();
     if (!label) label = 'mérés-' + (measurements.length + 1);
 
-    var r = compute(state);
+    var r = compute(state, inputInvalid);
     var record = {
       id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       label: label,
@@ -993,34 +1330,50 @@
       settings: clone(state),
       result: {
         totalTokens: r.totalTokens,
+        freshTokens: r.freshTokens,
+        cachedTokens: r.cachedTokens,
         peakUsd: r.peakUsd,
         offUsd: r.offUsd,
-        cloudUsd: r.cloudUsd,
-        cloudHuf: r.cloudHuf,
-        vatHuf: r.vatHuf,
-        cloudGrossHuf: r.cloudGrossHuf,
+        cloudRunUsd: r.cloudRunUsd,
+        cloudRunHuf: r.cloudRunHuf,
+        cloudRunGrossHuf: r.cloudRunGrossHuf,
+        cloudTotalGrossHuf: r.cloudTotalGrossHuf,
         runtimeSec: r.runtimeSec,
         kwh: r.kwh,
-        localUsd: r.localUsd,
-        localHuf: r.localHuf,
-        perTaskCloudUsd: r.perTask ? r.perTask.cloudUsd : null,
-        perTaskCloudHuf: r.perTask ? r.perTask.cloudHufGross : null,
-        perTaskLocalHuf: r.perTask ? r.perTask.localHuf : null
+        localRunHuf: r.localRunHuf,
+        localTotalHuf: r.localTotalHuf,
+        runs: r.runs,
+        successCloud: r.successCloud,
+        successLocal: r.successLocal,
+        perSuccessCloudHuf: r.perSuccessCloudHuf,
+        perSuccessCloudUsd: r.perSuccessCloudUsd,
+        perSuccessLocalHuf: r.perSuccessLocalHuf
       }
     };
 
     measurements.push(record);
-    saveStore();
+    if (!saveStore()){
+      measurements.pop();
+      toast('Mentés sikertelen: a böngésző tárhelye nem írható.', true);
+      return false;
+    }
     labelInput.value = '';
     paintMeasurements();
     toast('Mérés mentve: ' + label);
+    return true;
   }
 
   function deleteMeasurement(id){
+    var before = measurements.slice();
     measurements = measurements.filter(function(m){ return m.id !== id; });
-    saveStore();
+    if (!saveStore()){
+      measurements = before;
+      toast('Törlés sikertelen: a böngésző tárhelye nem írható.', true);
+      return false;
+    }
     paintMeasurements();
     toast('Mérés törölve');
+    return true;
   }
 
   function exportJson(){
@@ -1030,7 +1383,7 @@
       exportedAt: new Date().toISOString(),
       currency: { fx: parseNum(state.fx), vat: parseNum(state.vat) },
       settings: state,
-      current: compute(state),
+      current: compute(state, inputInvalid),
       measurements: measurements
     };
     var text = JSON.stringify(payload, null, 2);
@@ -1046,17 +1399,18 @@
       setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
       toast('JSON export elindítva (' + measurements.length + ' mérés)');
     } catch (e) {
-      toast('Az export nem indult el ebben a böngészőben.');
+      toast('Az export nem indult el ebben a böngészőben.', true);
     }
   }
 
   var toastTimer = null;
-  function toast(msg){
+  function toast(msg, isError){
     var t = el('toast');
     t.textContent = msg;
+    t.classList.toggle('err', !!isError);
     t.classList.add('show');
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2800);
   }
 
   /* ------------------------------------------------------------------ *
@@ -1066,26 +1420,40 @@
   function recalc(){
     readInputs();
     saveStore();
-    paint(compute(state));
+    paint(compute(state, inputInvalid));
   }
 
-  INPUT_IDS.forEach(function(id){
+  [
+    'tok-input','tok-cached','tok-output',
+    'p-input-peak','p-input-off','p-cached-peak','p-cached-off','p-output-peak','p-output-off',
+    'fx','vat','l-watts','l-price','l-prefill','l-decode','l-cache','l-runtime',
+    'b-runs','b-success-cloud','b-success-local'
+  ].forEach(function(id){
     var e = el(id);
     if (e) e.addEventListener('input', recalc);
+    if (e) e.addEventListener('blur', recalc);
   });
+
   el('peakShare').addEventListener('input', recalc);
   el('l-auto').addEventListener('change', recalc);
+
+  el('mode-run').addEventListener('click', function(){ state.batch.mode = 'run'; recalc(); });
+  el('mode-total').addEventListener('click', function(){ state.batch.mode = 'total'; recalc(); });
 
   el('btn-save').addEventListener('click', saveMeasurement);
   el('btn-export').addEventListener('click', exportJson);
   el('btn-clear').addEventListener('click', function(){
     if (!measurements.length){ toast('Nincs törölhető mérés'); return; }
-    if (window.confirm('Biztosan törlöd mind a ' + measurements.length + ' mentett mérést?')){
-      measurements = [];
-      saveStore();
-      paintMeasurements();
-      toast('Mentett mérések törölve');
+    if (!window.confirm('Biztosan törlöd mind a ' + measurements.length + ' mentett mérést?')) return;
+    var before = measurements.slice();
+    measurements = [];
+    if (!saveStore()){
+      measurements = before;
+      toast('Törlés sikertelen: a böngésző tárhelye nem írható.', true);
+      return;
     }
+    paintMeasurements();
+    toast('Mentett mérések törölve');
   });
   el('measure-label').addEventListener('keydown', function(ev){
     if (ev.key === 'Enter'){ ev.preventDefault(); saveMeasurement(); }
@@ -1103,9 +1471,19 @@
     el('badge-ver').textContent = 'v' + APP_VERSION;
     var stored = loadStore();
     if (stored && stored.settings) state = deepMerge(clone(DEFAULTS), stored.settings);
-    if (stored && Array.isArray(stored.measurements)) measurements = stored.measurements;
+    if (stored && Array.isArray(stored.measurements)){
+      measurements = stored.measurements.map(function(m){
+        var r = m.result || {};
+        if (r.cloudTotalGrossHuf == null) r.cloudTotalGrossHuf = r.cloudGrossHuf || 0;
+        if (r.localRunHuf == null) r.localRunHuf = r.localHuf == null ? null : r.localHuf;
+        if (r.perSuccessCloudHuf == null && r.perTaskCloudHuf != null) r.perSuccessCloudHuf = r.perTaskCloudHuf;
+        m.result = r;
+        return m;
+      });
+    }
     syncInputs();
-    paint(compute(state));
+    readInputs();
+    paint(compute(state, inputInvalid));
     paintMeasurements();
   })();
 
